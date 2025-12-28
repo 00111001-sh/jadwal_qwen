@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMK Schedule Generator - Genetic Algorithm</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3498db">
+    <meta name="description" content="An application for generating school schedules using Genetic Algorithm">
+    <meta name="keywords" content="schedule, generator, genetic algorithm, school, education">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>Pembuat Jadwal SMK</h1>
+            <div class="header-actions">
+                <button id="backupDataBtn" class="btn btn-secondary">💾 Cadangkan Data</button>
+                <button id="restoreDataBtn" class="btn btn-secondary">📂 Pulihkan Data</button>
+                <button id="darkModeToggle" class="btn btn-secondary">🌙 Mode Malam</button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">Dasbor</button>
+            <button class="tab-btn" data-tab="classes">Kelas</button>
+            <button class="tab-btn" data-tab="teachers">Guru</button>
+            <button class="tab-btn" data-tab="subjects">Mata Pelajaran</button>
+            <button class="tab-btn" data-tab="rooms">Ruang</button>
+            <button class="tab-btn" data-tab="config">Konfigurasi</button>
+            <button class="tab-btn" data-tab="schedule">Jadwal</button>
+            <button class="tab-btn" data-tab="ga">Optimasi Jadwal</button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>Pembuat Jadwal</h3>
+                    <p>Buat jadwal sekolah menggunakan Algoritma Pemrograman Restriksi</p>
+                    <button id="generateScheduleBtn" class="btn btn-primary">Hasilkan Jadwal</button>
+                </div>
+
+                <div class="card">
+                    <h3>Impor/Ekspor Data</h3>
+                    <div class="import-export-section">
+                        <input type="file" id="importFile" accept=".json,.csv">
+                        <button id="importBtn" class="btn btn-secondary">Impor Data</button>
+                        <button id="exportBtn" class="btn btn-secondary">Ekspor Data</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Status Jadwal</h3>
+                    <div id="scheduleStatus" class="status-info">
+                        <p>Belum ada jadwal yang dihasilkan</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Status Optimasi</h3>
+                    <div id="gaStatus" class="status-info">
+                        <p>Optimasi tidak berjalan</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Classes Tab -->
+        <div id="classes" class="tab-content">
+            <div class="form-section">
+                <h2>Manajemen Kelas</h2>
+                <div class="form-group">
+                    <label for="className">Nama Kelas:</label>
+                    <input type="text" id="className" placeholder="contoh: X IPA1">
+                    <button id="addClassBtn" class="btn btn-primary">Tambah Kelas</button>
+                </div>
+                <div class="list-container">
+                    <h3>Daftar Kelas</h3>
+                    <ul id="classList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teachers Tab -->
+        <div id="teachers" class="tab-content">
+            <div class="form-section">
+                <h2>Teachers Management</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherName">Teacher Name:</label>
+                        <input type="text" id="teacherName" placeholder="Teacher's Full Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherSubjects">Subjects:</label>
+                        <select id="teacherSubjects" multiple>
+                            <!-- Options will be populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+                
+                <h3>Preferensi Guru</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notMorning"> Tidak di Pagi Hari
+                        </label>
+                        <label>
+                            <input type="checkbox" id="notLast"> Tidak di Jam Terakhir
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label for="notDays">Hari Tidak Tersedia:</label>
+                        <select id="notDays" multiple>
+                            <option value="monday">Senin</option>
+                            <option value="tuesday">Selasa</option>
+                            <option value="wednesday">Rabu</option>
+                            <option value="thursday">Kamis</option>
+                            <option value="friday">Jumat</option>
+                            <option value="saturday">Sabtu</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Ketersediaan Rinci</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="useDetailedAvailability"> Gunakan Ketersediaan Rinci
+                        </label>
+                    </div>
+                </div>
+
+                <div id="detailedAvailability" style="display: none; margin-top: 15px;">
+                    <h4>Ketersediaan per Hari</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mondayAvailability">Senin:</label>
+                            <select id="mondayAvailability" multiple size="5">
+                                <option value="1">Jam 1</option>
+                                <option value="2">Jam 2</option>
+                                <option value="3">Jam 3</option>
+                                <option value="4">Jam 4</option>
+                                <option value="5">Jam 5</option>
+                                <option value="6">Jam 6</option>
+                                <option value="7">Jam 7</option>
+                                <option value="8">Jam 8</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tuesdayAvailability">Selasa:</label>
+                            <select id="tuesdayAvailability" multiple>
+                                <option value="1">Jam 1</option>
+                                <option value="2">Jam 2</option>
+                                <option value="3">Jam 3</option>
+                                <option value="4">Jam 4</option>
+                                <option value="5">Jam 5</option>
+                                <option value="6">Jam 6</option>
+                                <option value="7">Jam 7</option>
+                                <option value="8">Jam 8</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="wednesdayAvailability">Rabu:</label>
+                            <select id="wednesdayAvailability" multiple>
+                                <option value="1">Jam 1</option>
+                                <option value="2">Jam 2</option>
+                                <option value="3">Jam 3</option>
+                                <option value="4">Jam 4</option>
+                                <option value="5">Jam 5</option>
+                                <option value="6">Jam 6</option>
+                                <option value="7">Jam 7</option>
+                                <option value="8">Jam 8</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="thursdayAvailability">Kamis:</label>
+                            <select id="thursdayAvailability" multiple>
+                                <option value="1">Jam 1</option>
+                                <option value="2">Jam 2</option>
+                                <option value="3">Jam 3</option>
+                                <option value="4">Jam 4</option>
+                                <option value="5">Jam 5</option>
+                                <option value="6">Jam 6</option>
+                                <option value="7">Jam 7</option>
+                                <option value="8">Jam 8</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fridayAvailability">Jumat:</label>
+                            <select id="fridayAvailability" multiple>
+                                <option value="1">Jam 1</option>
+                                <option value="2">Jam 2</option>
+                                <option value="3">Jam 3</option>
+                                <option value="4">Jam 4</option>
+                                <option value="5">Jam 5</option>
+                                <option value="6">Jam 6</option>
+                                <option value="7">Jam 7</option>
+                                <option value="8">Jam 8</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="saturdayAvailability">Sabtu:</label>
+                            <select id="saturdayAvailability" multiple>
+                                <option value="1">Jam 1</option>
+                                <option value="2">Jam 2</option>
+                                <option value="3">Jam 3</option>
+                                <option value="4">Jam 4</option>
+                                <option value="5">Jam 5</option>
+                                <option value="6">Jam 6</option>
+                                <option value="7">Jam 7</option>
+                                <option value="8">Jam 8</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="maxConsecutive">Maksimal Jam Berturut-turut:</label>
+                        <input type="number" id="maxConsecutive" min="1" max="6" value="4">
+                    </div>
+                    <div class="form-group">
+                        <label for="breakHours">Jam Istirahat Dibutuhkan:</label>
+                        <input type="number" id="breakHours" min="0" max="2" value="1">
+                    </div>
+                </div>
+
+                <button id="addTeacherBtn" class="btn btn-primary">Tambah Guru</button>
+            </div>
+
+            <div class="list-container">
+                <h3>Daftar Guru</h3>
+                <ul id="teacherList"></ul>
+            </div>
+        </div>
+
+        <!-- Subjects Tab -->
+        <div id="subjects" class="tab-content">
+            <div class="form-section">
+                <h2>Manajemen Mata Pelajaran</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="subjectName">Nama Mata Pelajaran:</label>
+                        <input type="text" id="subjectName" placeholder="contoh: Matematika">
+                    </div>
+                    <div class="form-group">
+                        <label for="subjectTeachers">Guru:</label>
+                        <select id="subjectTeachers" multiple>
+                            <!-- Options will be populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="totalHours">Total Jam Per Minggu:</label>
+                        <input type="number" id="totalHours" min="1" max="20" value="4">
+                    </div>
+                    <div class="form-group">
+                        <label for="allowedClasses">Kelas Diijinkan:</label>
+                        <select id="allowedClasses" multiple>
+                            <!-- Options will be populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Kebutuhan Khusus</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="requiredDay"> Hari Wajib
+                        </label>
+                        <select id="requiredDayValue" disabled>
+                            <option value="">Pilih Hari</option>
+                            <option value="monday">Senin</option>
+                            <option value="tuesday">Selasa</option>
+                            <option value="wednesday">Rabu</option>
+                            <option value="thursday">Kamis</option>
+                            <option value="friday">Jumat</option>
+                            <option value="saturday">Sabtu</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="requiredHour"> Jam Wajib
+                        </label>
+                        <input type="number" id="requiredHourValue" min="1" max="10" value="1" disabled>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="needsLab"> Perlu Ruang Khusus
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="isPractical"> Bersifat Praktikum
+                        </label>
+                        <div id="practicalOptions" class="nested-form" style="display:none;">
+                            <label for="practicalMinHours">Jam Min:</label>
+                            <input type="number" id="practicalMinHours" min="4" max="6" value="4">
+                            <label for="practicalMaxHours">Jam Maks:</label>
+                            <input type="number" id="practicalMaxHours" min="4" max="6" value="6">
+                        </div>
+                    </div>
+                </div>
+
+                <button id="addSubjectBtn" class="btn btn-primary">Tambah Mata Pelajaran</button>
+            </div>
+
+            <div class="list-container">
+                <h3>Daftar Mata Pelajaran</h3>
+                <ul id="subjectList"></ul>
+            </div>
+        </div>
+
+        <!-- Config Tab -->
+        <div id="config" class="tab-content">
+            <div class="form-section">
+                <h2>Schedule Configuration</h2>
+                
+                <h3>Days Configuration</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <input type="radio" name="daysOption" value="5" checked> 5 days (Mon-Fri)
+                        </label>
+                        <label>
+                            <input type="radio" name="daysOption" value="6"> 6 days (Mon-Sat)
+                        </label>
+                    </div>
+                </div>
+                
+                <h3>Hours Configuration</h3>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="useDaySpecificHours"> Use day-specific hours configuration
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="hoursPerDay">Default Hours Per Day:</label>
+                        <input type="number" id="hoursPerDay" min="4" max="10" value="8">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="breakSlots">Break Slots:</label>
+                        <textarea id="breakSlots" placeholder="Enter break slots (e.g., '3-4' for break between hours 3 and 4)"></textarea>
+                    </div>
+                </div>
+
+                <div id="daySpecificConfig" style="display: none; margin-top: 20px;">
+                    <h4>Day-Specific Hours</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mondayHours">Monday Hours:</label>
+                            <input type="number" id="mondayHours" min="1" max="10" value="8">
+                        </div>
+                        <div class="form-group">
+                            <label for="tuesdayHours">Tuesday Hours:</label>
+                            <input type="number" id="tuesdayHours" min="1" max="10" value="8">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="wednesdayHours">Wednesday Hours:</label>
+                            <input type="number" id="wednesdayHours" min="1" max="10" value="8">
+                        </div>
+                        <div class="form-group">
+                            <label for="thursdayHours">Thursday Hours:</label>
+                            <input type="number" id="thursdayHours" min="1" max="10" value="8">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fridayHours">Friday Hours:</label>
+                            <input type="number" id="fridayHours" min="1" max="10" value="6">
+                        </div>
+                        <div class="form-group">
+                            <label for="saturdayHours">Saturday Hours:</label>
+                            <input type="number" id="saturdayHours" min="1" max="10" value="8">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="useDayHourTimeConfig"> Configure custom time for each day
+                        </label>
+                    </div>
+
+                    <div id="dayHourTimeConfig" style="display: none; margin-top: 15px;">
+                        <h4>Daily Hour Time Configuration</h4>
+                        <p>Define start and end times for each hour per day (format: HH:MM, 24-hour format)</p>
+
+                        <div id="dayHourTimeInputs">
+                            <!-- Time inputs will be generated dynamically per day -->
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Konfigurasi Optimasi</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="maxSolutionsToTry">Maksimal Upaya Solusi:</label>
+                        <input type="number" id="maxSolutionsToTry" min="100" max="10000" value="1000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="timeoutSeconds">Waktu Habis (detik):</label>
+                        <input type="number" id="timeoutSeconds" min="10" max="300" value="60">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="optimizationStrategy">Strategi Optimasi:</label>
+                        <select id="optimizationStrategy">
+                            <option value="first_solution">Temukan Solusi Valid Pertama</option>
+                            <option value="best_fit" selected>Pendekatan Paling Cocok</option>
+                            <option value="balanced">Optimasi Seimbang</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="solutionQuality">Kualitas Solusi:</label>
+                        <select id="solutionQuality">
+                            <option value="fast">Cepat (Restriksi Dasar)</option>
+                            <option value="balanced" selected>Restriksi Seimbang</option>
+                            <option value="comprehensive">Lengkap (Semua Restriksi)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="saveConfigBtn" class="btn btn-primary">Simpan Konfigurasi</button>
+            </div>
+        </div>
+
+        <!-- Schedule Tab -->
+        <div id="schedule" class="tab-content">
+            <div class="schedule-controls">
+                <button id="renderScheduleBtn" class="btn btn-primary">Tampilkan Jadwal</button>
+                <button id="validateScheduleBtn" class="btn btn-secondary">Validasi Jadwal</button>
+                <button id="exportScheduleBtn" class="btn btn-secondary">Ekspor ke CSV</button>
+                <button id="exportImageBtn" class="btn btn-secondary">Ekspor sebagai Gambar</button>
+                <button id="exportPDFBtn" class="btn btn-secondary">Ekspor sebagai PDF</button>
+                <select id="scheduleView">
+                    <option value="class">Per Kelas</option>
+                    <option value="teacher">Per Guru</option>
+                    <option value="room">Per Ruang</option>
+                </select>
+                <select id="selectedClass">
+                    <option value="">Pilih Kelas</option>
+                </select>
+            </div>
+
+            <div id="scheduleContainer"></div>
+            <div id="validationResults" class="validation-results" style="margin-top: 20px; padding: 15px; border-radius: 8px; display: none;"></div>
+        </div>
+
+        <!-- Rooms Tab -->
+        <div id="rooms" class="tab-content">
+            <div class="form-section">
+                <h2>Manajemen Ruang</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roomName">Nama Ruang:</label>
+                        <input type="text" id="roomName" placeholder="contoh: A1.01, Lab Fisika">
+                    </div>
+                    <div class="form-group">
+                        <label for="roomCapacity">Kapasitas:</label>
+                        <input type="number" id="roomCapacity" min="1" max="100" value="30">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roomType">Tipe Ruang:</label>
+                        <select id="roomType">
+                            <option value="regular">Ruang Regular</option>
+                            <option value="laboratory">Laboratorium</option>
+                            <option value="computer_lab">Lab Komputer</option>
+                            <option value="auditorium">Aula</option>
+                            <option value="library">Perpustakaan</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="roomHasEquipment"> Memiliki Peralatan Khusus
+                        </label>
+                    </div>
+                </div>
+
+                <button id="addRoomBtn" class="btn btn-primary">Tambah Ruang</button>
+            </div>
+
+            <div class="list-container">
+                <h3>Daftar Ruang</h3>
+                <ul id="roomList"></ul>
+            </div>
+        </div>
+
+        <!-- Schedule Optimization Tab -->
+        <div id="ga" class="tab-content">
+            <div class="form-section">
+                <h2>Kontrol Optimasi Jadwal</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <button id="startGaBtn" class="btn btn-primary">Mulai Optimasi</button>
+                        <button id="stopGaBtn" class="btn btn-danger" disabled>Hentikan Optimasi</button>
+                        <button id="resetGaBtn" class="btn btn-secondary">Atur Ulang Optimasi</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="simulationSpeed">Kecepatan Simulasi:</label>
+                        <input type="range" id="simulationSpeed" min="1" max="100" value="50">
+                    </div>
+                </div>
+
+                <div class="ga-visualization">
+                    <div id="fitnessGraph"></div>
+                    <div id="gaProgress"></div>
+                </div>
+            </div>
+
+            <div class="schedule-controls">
+                <h3>Jadwal Terbaik Ditemukan</h3>
+                <div id="bestScheduleContainer"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Pembuat Jadwal SMK | Pemrograman Restriksi | Penyimpanan Otomatis</p>
+        </footer>
+    </div>
+
+    <!-- Include html2canvas for image export functionality -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Include jsPDF for PDF export functionality -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
